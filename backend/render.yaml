@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: alaide-discovery-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: FRONTEND_URL
+        sync: false
+      - key: DATABASE_URL
+        value: sqlite:///./discovery.db
+    disk:
+      name: discovery-db
+      mountPath: /opt/render/project/src
+      sizeGB: 1

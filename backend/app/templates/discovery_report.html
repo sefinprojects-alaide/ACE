@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        @page { size: A4; margin: 1.5cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 11px; color: #1e293b; line-height: 1.6; margin: 0; padding: 0; }
+        .cover-bar { background-color: #0F172A; width: 100%; padding: 20px 30px; margin-bottom: 40px; }
+        .cover-bar-text { color: #ffffff; font-size: 28px; font-weight: bold; }
+        .cover-title { text-align: center; font-size: 36px; font-weight: bold; color: #0F172A; margin-top: 60px; margin-bottom: 20px; }
+        .cover-client { text-align: center; font-size: 20px; color: #64748b; margin-bottom: 10px; }
+        .cover-date { text-align: center; font-size: 14px; color: #94a3b8; margin-bottom: 80px; }
+        .cover-tagline { text-align: center; font-size: 14px; color: #94a3b8; font-style: italic; margin-top: 100px; }
+        .section-header { background-color: #0F172A; color: #ffffff; font-size: 16px; font-weight: bold; padding: 10px 20px; margin-top: 30px; margin-bottom: 20px; }
+        .dept-name { font-size: 18px; font-weight: bold; color: #0F172A; border-bottom: 3px solid #6366F1; padding-bottom: 6px; margin-top: 24px; margin-bottom: 12px; }
+        .dept-description { color: #475569; font-size: 11px; margin-bottom: 16px; }
+        .process-name { font-size: 14px; font-weight: bold; color: #1e293b; background-color: #f1f5f9; padding: 8px 14px; margin-top: 18px; margin-bottom: 10px; }
+        .meta-row { font-size: 10px; color: #64748b; margin-bottom: 8px; }
+        .meta-item { display: inline; margin-right: 18px; }
+        .systems-row { font-size: 10px; color: #6366F1; margin-bottom: 12px; }
+        .sub-heading { font-size: 12px; font-weight: bold; color: #334155; margin-top: 14px; margin-bottom: 6px; }
+        .step-item { font-size: 11px; color: #1e293b; margin-bottom: 6px; padding-left: 10px; }
+        .step-desc { font-size: 10px; color: #64748b; padding-left: 24px; margin-bottom: 4px; }
+        .pain-item { font-size: 11px; color: #dc2626; margin-bottom: 4px; padding-left: 10px; }
+        .divider { border-top: 1px solid #e2e8f0; margin-top: 16px; margin-bottom: 16px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background-color: #f1f5f9; font-size: 11px; font-weight: bold; text-align: left; padding: 8px 12px; border-bottom: 2px solid #e2e8f0; }
+        td { font-size: 11px; padding: 6px 12px; border-bottom: 1px solid #f1f5f9; }
+        .summary-block { font-size: 12px; color: #334155; line-height: 1.8; padding: 10px 0; }
+        .summary-label { font-weight: bold; color: #0F172A; }
+        .tech-category { font-size: 13px; font-weight: bold; color: #6366F1; margin-top: 16px; margin-bottom: 6px; }
+        .tech-item { font-size: 11px; color: #1e293b; margin-bottom: 4px; padding-left: 10px; }
+        .next-steps-text { font-size: 12px; color: #334155; line-height: 1.8; padding: 10px 0; }
+        .footer-text { text-align: center; font-size: 10px; color: #94a3b8; font-style: italic; margin-top: 60px; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+    </style>
+</head>
+<body>
+
+    <!-- COVER PAGE -->
+    <div class="cover-bar">
+        <span class="cover-bar-text">ALAIDE LLC</span>
+    </div>
+    <div class="cover-title">Process Discovery Report</div>
+    <div class="cover-client">Prepared for: {{ client.name or 'Client' }}</div>
+    <div class="cover-date">{{ client.sessionDate or 'Undated' }}</div>
+    <div class="cover-tagline">Intelligence crafted for you.</div>
+
+    <div style="page-break-before: always;"></div>
+
+    <!-- EXECUTIVE SUMMARY -->
+    <div class="section-header">Executive Summary</div>
+    <div class="summary-block">
+        <span class="summary-label">Client:</span> {{ client.name or 'N/A' }}<br/>
+        <span class="summary-label">Industry:</span> {{ client.industry or 'N/A' }}<br/>
+        <span class="summary-label">Company Size:</span> {{ client.size or 'N/A' }}<br/>
+        <span class="summary-label">Contact:</span> {{ client.contactName or 'N/A' }}{% if client.contactEmail %}, {{ client.contactEmail }}{% endif %}<br/>
+        <span class="summary-label">Departments Reviewed:</span> {{ departments|length }}<br/>
+        <span class="summary-label">Total Processes Documented:</span> {{ totalProcesses }}<br/>
+        <span class="summary-label">Total Process Steps Captured:</span> {{ totalSteps }}<br/>
+        <span class="summary-label">Session Conducted:</span> {{ client.sessionDate or 'N/A' }}
+    </div>
+
+    <div style="page-break-before: always;"></div>
+
+    <!-- DEPARTMENTS AND PROCESSES -->
+    <div class="section-header">Departments &amp; Processes</div>
+
+    {% for dept in departments %}
+    <div class="dept-name">{{ dept.name or 'Unnamed Department' }}</div>
+    {% if dept.description %}
+    <div class="dept-description">{{ dept.description }}</div>
+    {% endif %}
+
+    {% for process in dept.get('processes', []) %}
+    <div class="process-name">{{ process.name or 'Unnamed Process' }}</div>
+    <div class="meta-row">
+        <span class="meta-item"><strong>Owner:</strong> {{ process.owner or 'N/A' }}</span>
+        <span class="meta-item"><strong>Frequency:</strong> {{ process.frequency or 'N/A' }}</span>
+        <span class="meta-item"><strong>Volume/Month:</strong> {{ process.volumePerMonth or 'N/A' }}</span>
+        <span class="meta-item"><strong>Automation Score:</strong> {{ process.automationScore or 0 }}/5</span>
+    </div>
+
+    {% if process.systems %}
+    <div class="systems-row">
+        <strong>Systems Used:</strong> {{ process.systems | join(', ') }}
+    </div>
+    {% endif %}
+
+    {% if process.get('steps', []) %}
+    <div class="sub-heading">Process Steps</div>
+    {% for step in process.steps %}
+    <div class="step-item">
+        {{ loop.index }}. {{ step.label or 'Untitled Step' }}
+        {% if step.systemUsed %} &mdash; System: {{ step.systemUsed }}{% endif %}
+        &mdash; {% if step.isManual %}Manual{% else %}Automated{% endif %}
+    </div>
+    {% if step.description %}
+    <div class="step-desc">{{ step.description }}</div>
+    {% endif %}
+    {% endfor %}
+    {% endif %}
+
+    {% if process.get('painPoints', []) %}
+    <div class="sub-heading">Pain Points</div>
+    {% for pp in process.painPoints %}
+    <div class="pain-item">&bull; {{ pp.description or 'No description' }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="divider"></div>
+    {% endfor %}
+
+    {% if not loop.last %}
+    <div style="page-break-before: always;"></div>
+    {% endif %}
+    {% endfor %}
+
+    <div style="page-break-before: always;"></div>
+
+    <!-- GLOBAL PAIN POINTS -->
+    <div class="section-header">Global Pain Points</div>
+    {% if globalPainPoints %}
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 75%;">Description</th>
+                <th style="width: 25%;">Severity</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for pp in globalPainPoints %}
+            <tr>
+                <td>{{ pp.description or 'No description' }}</td>
+                <td>{{ pp.severity or 0 }}/5</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No global pain points captured.</p>
+    {% endif %}
+
+    <div style="page-break-before: always;"></div>
+
+    <!-- TECH STACK -->
+    <div class="section-header">Tech Stack</div>
+    {% if techByCategory %}
+    {% for category, tools in techByCategory.items() %}
+    <div class="tech-category">{{ category }}</div>
+    {% for tool in tools %}
+    <div class="tech-item">
+        &bull; {{ tool.name or 'Unnamed Tool' }}{% if tool.notes %} &mdash; {{ tool.notes }}{% endif %}
+    </div>
+    {% endfor %}
+    {% endfor %}
+    {% else %}
+    <p>No tech stack items captured.</p>
+    {% endif %}
+
+    <div style="page-break-before: always;"></div>
+
+    <!-- NEXT STEPS -->
+    <div class="section-header">Next Steps</div>
+    <div class="next-steps-text">
+        Based on the discovery session conducted with {{ client.name or 'the client' }},
+        ALAIDE LLC will prepare a detailed automation opportunity assessment
+        and proposed implementation roadmap. Our team will be in touch
+        within 2 business days with a tailored proposal.
+    </div>
+
+    <div class="footer-text">
+        Confidential &mdash; Prepared by ALAIDE LLC | Intelligence crafted for you.
+    </div>
+
+</body>
+</html>
